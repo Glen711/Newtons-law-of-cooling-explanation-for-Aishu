@@ -1,0 +1,2635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="riso">
+  <title>Newton's Law of Cooling — 1st PUC Physics Playbook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Work+Sans:ital,wght@0,100..900;1,100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Riso Style Tokens */
+      --background: #f7f3ea;
+      --surface-container-low: #ffffff;
+      --surface-container: #efe8d8;
+      --surface-container-high: #fff8b3;
+
+      --on-surface: #1d2a5a;
+      --on-surface-variant: #3d4775;
+
+      --outline: #1d2a5a;
+      --outline-variant: #c3c6d9;
+
+      --primary: #006aa8;
+      --on-primary: #ffffff;
+      --primary-container: #ffe800;
+      --on-primary-container: #1d2a5a;
+      --secondary: #ff52b4;
+      --tertiary: #d00074;
+      --error: #c0262d;
+      --on-error: #ffffff;
+
+      --data-1: #0078bf;
+      --data-2: #d00074;
+      --data-3: #1d2a5a;
+      --data-4: #d9531e;
+      --data-context: #b4b8cc;
+
+      --font-headline: 'Archivo', sans-serif;
+      --font-body: 'Work Sans', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      --misregister: 3px 2px 0 rgb(255 82 180 / 0.85);
+      --ink-border: 2px solid var(--outline);
+      --ink-hairline: 1px solid var(--outline-variant);
+      --offset-pink: 5px 5px 0 var(--secondary);
+      --offset-blue: 5px 5px 0 var(--primary);
+      --offset-sm: 3px 3px 0 var(--primary);
+      --offset-sm-pink: 3px 3px 0 var(--secondary);
+      --halftone: radial-gradient(rgb(29 42 90 / 0.07) 1px, transparent 1.2px);
+      --halftone-size: 6px 6px;
+
+      /* 2. Shared Semantic, Focus, Type, Spacing & Motion Tokens */
+      --positive: #157347;
+      --positive-bg: #e3f5ec;
+      --warning: #9a5b00;
+      --error-bg: #fdebec;
+      --focus: #006aa8;
+
+      --display-size: clamp(2.5rem, 1.4rem + 4vw, 4.35rem);
+      --headline-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.55vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      background-image: var(--halftone);
+      background-size: var(--halftone-size);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography helpers */
+    .misregister {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+      color: var(--primary);
+      text-shadow: var(--misregister);
+      margin: 0;
+    }
+
+    h1.misregister {
+      font-size: var(--display-size);
+    }
+
+    h2.misregister {
+      font-size: var(--headline-size);
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    p {
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    .stamp {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      line-height: 1.3;
+    }
+
+    .stamp-outline {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--ink-border);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      line-height: 1.3;
+    }
+
+    .highlight-ink {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 var(--space-xs);
+      font-weight: 600;
+    }
+
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Ink Blocks */
+    .ink-block {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+    }
+
+    .ink-block--blue {
+      box-shadow: var(--offset-blue);
+    }
+
+    .ink-block--yellow {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-blue);
+    }
+
+    .ink-block--recessed {
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+
+    .btn--primary {
+      background: var(--secondary);
+      color: var(--on-surface);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn--primary:hover {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+
+    .btn--primary:active {
+      transform: translate(3px, 3px);
+      box-shadow: 0 0 0 var(--primary);
+    }
+
+    .btn--yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn--yellow:hover {
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+
+    .btn--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--offset-sm);
+    }
+
+    .btn--secondary:hover {
+      background: var(--surface-container);
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0 var(--primary);
+    }
+
+    .btn--active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Section Header & Dividers */
+    .section {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .section-rule {
+      border: 0;
+      border-top: var(--ink-border);
+      margin: 0;
+    }
+
+    .section-head {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .section-lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+      line-height: 1.45;
+    }
+
+    /* Hero Masthead */
+    .hero {
+      display: grid;
+      gap: var(--space-lg);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--ink-border);
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .hero-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .hero-nav a {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      text-decoration: underline;
+      text-decoration-color: var(--secondary);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .hero-nav a:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Key Figures Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .kpi-card {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+
+    .kpi-card:nth-child(even) {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-blue);
+    }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.35rem);
+      line-height: 1.05;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-note {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-note--accent {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 700;
+    }
+
+    /* Equation Formatting (Textbook Clean) */
+    .eq-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+      font-family: var(--font-label);
+      font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.3rem);
+      font-weight: 700;
+      color: var(--on-surface);
+      overflow-x: auto;
+    }
+
+    .eq-expr {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35em;
+    }
+
+    .eq-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      flex-shrink: 0;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.15;
+      margin: 0 0.15em;
+    }
+
+    .frac-num {
+      border-bottom: 2px solid var(--outline);
+      padding: 0 0.3em 0.12em;
+    }
+
+    .frac-den {
+      padding: 0.12em 0.3em 0;
+    }
+
+    .term-blue {
+      color: var(--primary);
+    }
+
+    .term-magenta {
+      color: var(--tertiary);
+    }
+
+    /* Statement & Symbol Decoder */
+    .statement-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .conditions-list {
+      display: grid;
+      gap: var(--space-md);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .conditions-list li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+      padding-top: var(--space-sm);
+      border-top: var(--ink-hairline);
+    }
+
+    .conditions-list li:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    /* Symbol Table */
+    .riso-table-wrap {
+      overflow-x: auto;
+    }
+
+    table.riso-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    table.riso-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--ink-border);
+      color: var(--on-surface);
+    }
+
+    table.riso-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--ink-hairline);
+      vertical-align: top;
+    }
+
+    table.riso-table tr.row-key {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    /* Derivation Walkthrough */
+    .derivation-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .step-tracker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+    }
+
+    .derivation-list {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .step-card {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      transition: transform var(--dur-short) var(--ease-out),
+                  opacity var(--dur-short) var(--ease-out);
+    }
+
+    .step-card:nth-child(even) {
+      box-shadow: var(--offset-blue);
+    }
+
+    .step-card.is-hidden {
+      display: none;
+    }
+
+    .step-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .step-explain-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .why-box {
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+
+    .trick-box {
+      background: var(--surface-container-high);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+
+    .box-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+
+    .eq-recall-mask {
+      position: relative;
+    }
+
+    .eq-recall-cover {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container-high);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .recall-active .eq-recall-mask .eq-display {
+      display: none;
+    }
+
+    .recall-active .eq-recall-mask.is-peeked .eq-display {
+      display: flex;
+    }
+
+    .recall-active .eq-recall-mask .eq-recall-cover {
+      display: flex;
+    }
+
+    .recall-active .eq-recall-mask.is-peeked .eq-recall-cover {
+      display: none;
+    }
+
+    /* Interactive Cooling Lab */
+    .lab-controls-panel {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-blue);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: end;
+    }
+
+    .control-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .control-label-row label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface);
+    }
+
+    .control-val {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 36px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .input-box {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+    }
+
+    .input-box:focus-visible {
+      box-shadow: var(--offset-sm);
+    }
+
+    /* Live Readout Strip */
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--ink-hairline);
+    }
+
+    .readout-item {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .readout-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+
+    .readout-num {
+      font-family: var(--font-label);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Dual Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .chart-card {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .chart-card:nth-child(even) {
+      box-shadow: var(--offset-blue);
+    }
+
+    .chart-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .chart-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .svg-chart-wrap {
+      width: 100%;
+      min-height: 290px;
+    }
+
+    .svg-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: 3 4;
+    }
+
+    .chart-axis {
+      stroke: var(--outline);
+      stroke-width: 2;
+    }
+
+    .chart-tick {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+
+    .chart-axis-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--on-surface);
+    }
+
+    .chart-line-primary {
+      fill: none;
+      stroke: var(--data-1);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .chart-line-secondary {
+      fill: none;
+      stroke: var(--data-2);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .chart-line-ref {
+      fill: none;
+      stroke: var(--data-context);
+      stroke-width: 2;
+      stroke-dasharray: 5 4;
+    }
+
+    .chart-area-overprint {
+      fill: var(--data-1);
+      opacity: 0.14;
+      mix-blend-mode: multiply;
+    }
+
+    .chart-area-overprint-2 {
+      fill: var(--data-2);
+      opacity: 0.14;
+      mix-blend-mode: multiply;
+    }
+
+    .chart-marker-line {
+      stroke: var(--on-surface);
+      stroke-width: 1.5;
+      stroke-dasharray: 3 3;
+    }
+
+    .chart-marker-dot {
+      fill: var(--primary-container);
+      stroke: var(--outline);
+      stroke-width: 2.5;
+    }
+
+    .chart-annot {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--on-surface);
+    }
+
+    .chart-annot-accent {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--tertiary);
+    }
+
+    /* Apparatus Schematic */
+    .apparatus-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+
+    .apparatus-svg {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .app-vessel {
+      fill: var(--surface-container);
+      stroke: var(--outline);
+      stroke-width: 2.5;
+    }
+
+    .app-water-outer {
+      fill: var(--data-1);
+      opacity: 0.25;
+      mix-blend-mode: multiply;
+    }
+
+    .app-calorimeter {
+      fill: var(--surface-container-high);
+      stroke: var(--outline);
+      stroke-width: 2.5;
+    }
+
+    .app-water-inner {
+      fill: var(--data-2);
+      opacity: 0.22;
+      mix-blend-mode: multiply;
+    }
+
+    .app-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--on-surface);
+    }
+
+    .app-leader {
+      stroke: var(--outline);
+      stroke-width: 1.5;
+      fill: none;
+    }
+
+    .app-cavity {
+      fill: var(--surface-container-low);
+      stroke: var(--outline);
+      stroke-width: 2;
+    }
+
+    .app-cork {
+      fill: var(--outline);
+    }
+
+    .app-tube {
+      fill: var(--surface-container-low);
+      stroke: var(--outline);
+      stroke-width: 2;
+    }
+
+    .app-mercury-hot {
+      fill: var(--data-2);
+      stroke: var(--data-2);
+    }
+
+    .app-mercury-cool {
+      fill: var(--data-1);
+      stroke: var(--data-1);
+    }
+
+    .app-stirrer {
+      fill: none;
+      stroke: var(--outline);
+      stroke-width: 2.5;
+    }
+
+    .chart-zero-line {
+      stroke: var(--outline);
+      stroke-width: 1;
+      stroke-dasharray: 2 2;
+    }
+
+    /* Numerical Solver Section */
+    .solver-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .solver-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .solver-step-list {
+      display: grid;
+      gap: var(--space-sm);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .solver-step-list li {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      font-size: 0.95rem;
+    }
+
+    .solver-answer-banner {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .error-msg {
+      color: var(--error);
+      background: var(--error-bg);
+      border: 2px solid var(--error);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      display: none;
+    }
+
+    .error-msg.is-visible {
+      display: block;
+    }
+
+    /* Quiz Section */
+    .quiz-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .quiz-grid {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .quiz-card {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .quiz-card:nth-child(even) {
+      box-shadow: var(--offset-blue);
+    }
+
+    .quiz-q-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.15rem;
+      line-height: 1.35;
+      color: var(--on-surface);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+
+    .quiz-opt:hover {
+      background: var(--surface-container);
+      transform: translateY(-1px);
+    }
+
+    .quiz-opt-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .quiz-opt.is-correct {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+    }
+
+    .quiz-opt.is-correct .quiz-opt-letter {
+      background: var(--positive);
+      border-color: var(--positive);
+      color: var(--on-primary);
+    }
+
+    .quiz-opt.is-wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+
+    .quiz-opt.is-wrong .quiz-opt-letter {
+      background: var(--error);
+      border-color: var(--error);
+      color: var(--on-error);
+    }
+
+    .quiz-feedback {
+      display: none;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--ink-border);
+      font-size: 0.96rem;
+    }
+
+    .quiz-feedback.is-visible {
+      display: block;
+    }
+
+    .quiz-feedback.is-right {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+    }
+
+    .quiz-feedback.is-wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+
+    /* Footer */
+    .source-footer {
+      border-top: var(--ink-border);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 820px) {
+      .statement-grid,
+      .apparatus-grid,
+      .solver-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .solver-inputs-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .charts-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HERO / MASTHEAD -->
+    <header class="hero">
+      <div class="hero-meta">
+        <span class="stamp">1st PUC Physics · Ch. 10</span>
+        <span class="stamp-outline">Section 10.10 · Full-Marks Guide</span>
+      </div>
+      <h1 class="misregister">Newton's Law of Cooling</h1>
+      <p class="section-lede">
+        Think of a fresh cup of hot chai left on your study table: it cools rapidly in the first two minutes, then crawls slowly as it nears room temperature. Master this single intuition and the 5-mark derivation, both graphs, and every board numerical fall right into place.
+      </p>
+      <nav class="hero-nav" aria-label="Study sections">
+        <a href="#law-statement">1. Law &amp; Symbols</a>
+        <a href="#derivation">2. 6-Step Derivation</a>
+        <a href="#interactive-lab">3. Live Cooling Graphs</a>
+        <a href="#numerical-solver">4. Exam Shortcut &amp; Solver</a>
+        <a href="#self-check">5. Self-Check Quiz</a>
+      </nav>
+    </header>
+
+    <!-- KEY TAKEAWAYS -->
+    <section aria-label="At a glance">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">The Core Rule (Eq. 10.19)</span>
+          <div class="kpi-value">−dQ/dt = k(T₂ − T₁)</div>
+          <p class="kpi-note">Heat leaves faster when the temperature gap <span class="mono">(T₂ − T₁)</span> is larger.</p>
+          <span class="kpi-note--accent">Holds for small ΔT only</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Verification Graph (Eq. 10.22)</span>
+          <div class="kpi-value">Slope = −K</div>
+          <p class="kpi-note">Plotting <span class="mono">logₑ(T₂ − T₁)</span> vs <span class="mono">t</span> always gives a straight line sloping down.</p>
+          <span class="kpi-note">K = k / (m s)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Exam Strategy</span>
+          <div class="kpi-value">5 + 3 Marks</div>
+          <p class="kpi-note">State the law + 2 conditions, write 6 clean lines of calculus, and use the <span class="mono">T_avg</span> ratio trick on numericals.</p>
+          <span class="kpi-note--accent">Covers Ex. 10.8 &amp; Q 10.20</span>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-rule">
+
+    <!-- SECTION 1: LAW STATEMENT & SYMBOLS -->
+    <section id="law-statement" class="section">
+      <div class="section-head">
+        <span class="stamp">Part 1 · The Foundation</span>
+        <h2 class="misregister">Bigger Gap, Faster Cooling</h2>
+        <p class="section-lede">
+          Before writing a single integral, nail the exact textbook sentence and know what every letter stands for. Examiners deduct 1 mark when students forget the small-temperature-difference condition.
+        </p>
+      </div>
+
+      <div class="statement-grid">
+        <div class="ink-block ink-block--yellow">
+          <div style="display: grid; gap: var(--space-md);">
+            <span class="stamp">Exact Exam Statement (Write This Word-for-Word)</span>
+            <p style="font-size: 1.15rem; font-weight: 600;">
+              “The rate of loss of heat (<span class="mono">−dQ/dt</span>) of a body is <span class="highlight-ink">directly proportional to the difference in temperature (T₂ − T₁)</span> between the body and its surroundings, provided the temperature difference is small.”
+            </p>
+            <div class="eq-display" aria-label="Equation 10.19: minus dQ by dt equals k times T2 minus T1">
+              <span class="eq-expr">
+                <span>−</span>
+                <span class="frac"><span class="frac-num">dQ</span><span class="frac-den">dt</span></span>
+                <span>=</span>
+                <span class="term-blue">k</span>
+                <span>(T₂ − T₁)</span>
+              </span>
+              <span class="eq-num">(10.19)</span>
+            </div>
+            <ul class="conditions-list">
+              <li>
+                <span class="stamp-outline">Condition 1</span>
+                <div>
+                  <strong>Small temperature difference only:</strong> Works for tea cooling on a table, heat lost through a room wall, or a radiator warming a room—combining conduction, convection, and radiation.
+                </div>
+              </li>
+              <li>
+                <span class="stamp-outline">Condition 2</span>
+                <div>
+                  <strong>What changes <span class="mono">k</span>?</strong> The positive constant <span class="mono">k</span> depends on the <strong>exposed surface area</strong> and the <strong>nature of the surface</strong> (matte black radiates faster than shiny silver).
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="ink-block">
+          <div style="display: grid; gap: var(--space-md);">
+            <h3>Symbol Decoder</h3>
+            <p style="font-size: 0.95rem; color: var(--on-surface-variant);">
+              <strong>Mentor trick:</strong> Students constantly swap <span class="mono">T₁</span> and <span class="mono">T₂</span>. Remember: <span class="mono">T₁</span> is the <strong>1st thing already there</strong> (the room), and <span class="mono">T₂</span> is the <strong>hot object you place into it</strong>.
+            </p>
+            <div class="riso-table-wrap">
+              <table class="riso-table">
+                <thead>
+                  <tr>
+                    <th>Symbol</th>
+                    <th>Meaning</th>
+                    <th>Units</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-key">
+                    <td class="mono">T₂</td>
+                    <td>Temp of the hot body (at time <span class="mono">t</span>)</td>
+                    <td class="mono">°C or K</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">T₁</td>
+                    <td>Temp of the surroundings</td>
+                    <td class="mono">°C or K</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">−dQ/dt</td>
+                    <td>Rate of loss of heat</td>
+                    <td class="mono">J s⁻¹ (W)</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">m, s</td>
+                    <td>Mass &amp; specific heat capacity</td>
+                    <td class="mono">kg, J kg⁻¹K⁻¹</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">k</td>
+                    <td>Surface constant (area &amp; finish)</td>
+                    <td class="mono">J s⁻¹ K⁻¹</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">K</td>
+                    <td>Cooling constant <span class="mono">k / (m s)</span></td>
+                    <td class="mono">s⁻¹ or min⁻¹</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-rule">
+
+    <!-- SECTION 2: LINE-BY-LINE DERIVATION WALKTHROUGH -->
+    <section id="derivation" class="section">
+      <div class="section-head">
+        <span class="stamp">Part 2 · 5-Mark Derivation</span>
+        <h2 class="misregister">Six Lines From Law to Graph</h2>
+        <p class="section-lede">
+          Don't memorize the derivation as a wall of symbols. Every step answers one simple question. Use <strong>Step-by-Step Focus</strong> to walk through slowly, or switch on <strong>Exam Recall Mode</strong> to test yourself before peeking.
+        </p>
+      </div>
+
+      <div class="derivation-toolbar" role="region" aria-label="Derivation study controls">
+        <div class="toolbar-group">
+          <button type="button" class="btn btn--secondary" id="btn-mode-all" onclick="setDerivationView('all')">Show All 6 Steps</button>
+          <button type="button" class="btn btn--yellow" id="btn-mode-step" onclick="setDerivationView('step')">Step-by-Step Focus</button>
+        </div>
+        <div class="toolbar-group" id="step-nav-controls" style="display: none;">
+          <button type="button" class="btn btn--secondary" id="btn-prev-step" onclick="changeStep(-1)">← Prev</button>
+          <span class="step-tracker" id="step-counter-label">Step 1 of 6</span>
+          <button type="button" class="btn btn--primary" id="btn-next-step" onclick="changeStep(1)">Next →</button>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn--secondary" id="btn-recall-toggle" onclick="toggleRecallMode()">Exam Recall: Off</button>
+        </div>
+      </div>
+
+      <div class="derivation-list" id="derivation-list">
+
+        <!-- STEP 1 -->
+        <article class="step-card" data-step="1">
+          <div class="step-card-header">
+            <span class="stamp">Step 01 · Start with the Law</span>
+            <span class="stamp-outline">NCERT Eq. (10.19)</span>
+          </div>
+          <div class="eq-recall-mask" id="recall-1">
+            <div class="eq-recall-cover">
+              <span class="mono" style="font-weight: 700;">Can you write Step 01 from memory?</span>
+              <button type="button" class="btn btn--yellow" onclick="peekStep(1)">Reveal Line</button>
+            </div>
+            <div class="eq-display">
+              <span class="eq-expr">
+                <span>−</span>
+                <span class="frac"><span class="frac-num">dQ</span><span class="frac-den">dt</span></span>
+                <span>=</span>
+                <span class="term-blue">k</span>
+                <span>(T₂ − T₁)</span>
+              </span>
+              <span class="eq-num">(10.19)</span>
+            </div>
+          </div>
+          <div class="step-explain-grid">
+            <div class="why-box">
+              <span class="box-kicker">Why this line?</span>
+              <p>Because the body is losing heat, <span class="mono">Q</span> is decreasing, so <span class="mono">dQ/dt</span> is negative. Putting a minus sign in front turns <span class="mono">−dQ/dt</span> into a <strong>positive rate of heat loss</strong> proportional to the excess temperature <span class="mono">(T₂ − T₁)</span>.</p>
+            </div>
+            <div class="trick-box">
+              <span class="box-kicker">Memory Trick</span>
+              <p><strong>“Minus = Heat Exits.”</strong> Whenever a quantity is draining away (heat, charge, mass), physics puts a minus sign in front of <span class="mono">d/dt</span> to keep the constant <span class="mono">k</span> positive.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 2 -->
+        <article class="step-card" data-step="2">
+          <div class="step-card-header">
+            <span class="stamp">Step 02 · Link Heat to Temperature</span>
+            <span class="stamp-outline">NCERT Eq. (10.20)</span>
+          </div>
+          <div class="eq-recall-mask" id="recall-2">
+            <div class="eq-recall-cover">
+              <span class="mono" style="font-weight: 700;">How do we replace dQ/dt using m and s?</span>
+              <button type="button" class="btn btn--yellow" onclick="peekStep(2)">Reveal Line</button>
+            </div>
+            <div class="eq-display">
+              <span class="eq-expr">
+                <span>dQ = m s dT₂</span>
+                <span style="margin: 0 0.4em;">⇒</span>
+                <span class="frac"><span class="frac-num">dQ</span><span class="frac-den">dt</span></span>
+                <span>=</span>
+                <span class="term-magenta">m s</span>
+                <span class="frac"><span class="frac-num">dT₂</span><span class="frac-den">dt</span></span>
+              </span>
+              <span class="eq-num">(10.20)</span>
+            </div>
+          </div>
+          <div class="step-explain-grid">
+            <div class="why-box">
+              <span class="box-kicker">Why this line?</span>
+              <p>A thermometer measures temperature <span class="mono">T₂</span>, not Joules of heat <span class="mono">Q</span>! From specific heat capacity (<span class="mono">ΔQ = m s ΔT</span>), a tiny drop <span class="mono">dT₂</span> in time <span class="mono">dt</span> equals <span class="mono">dQ = m s dT₂</span>. Divide both sides by <span class="mono">dt</span> to get <span class="mono">dQ/dt</span>.</p>
+            </div>
+            <div class="trick-box">
+              <span class="box-kicker">Memory Trick</span>
+              <p><strong>“Swap Joules for °C using Q = msΔT.”</strong> Only the body's temperature <span class="mono">T₂</span> changes, so write <span class="mono">dT₂</span>, never <span class="mono">dT₁</span>.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 3 -->
+        <article class="step-card" data-step="3">
+          <div class="step-card-header">
+            <span class="stamp">Step 03 · Equate Both Equations</span>
+            <span class="stamp-outline">Combining (10.19) &amp; (10.20)</span>
+          </div>
+          <div class="eq-recall-mask" id="recall-3">
+            <div class="eq-recall-cover">
+              <span class="mono" style="font-weight: 700;">What do you get when you substitute Eq. (10.20) into (10.19)?</span>
+              <button type="button" class="btn btn--yellow" onclick="peekStep(3)">Reveal Line</button>
+            </div>
+            <div class="eq-display">
+              <span class="eq-expr">
+                <span>−</span>
+                <span class="term-magenta">m s</span>
+                <span class="frac"><span class="frac-num">dT₂</span><span class="frac-den">dt</span></span>
+                <span>=</span>
+                <span class="term-blue">k</span>
+                <span>(T₂ − T₁)</span>
+              </span>
+              <span class="eq-num">(Combine)</span>
+            </div>
+          </div>
+          <div class="step-explain-grid">
+            <div class="why-box">
+              <span class="box-kicker">Why this line?</span>
+              <p>Both expressions describe the exact same rate of heat loss <span class="mono">−dQ/dt</span>. Substituting <span class="mono">dQ/dt = m s (dT₂/dt)</span> into Step 1 removes <span class="mono">Q</span> completely, leaving a clean equation in <span class="mono">T₂</span> and <span class="mono">t</span>.</p>
+            </div>
+            <div class="trick-box">
+              <span class="box-kicker">Memory Trick</span>
+              <p><strong>“Don't drop the minus!”</strong> Keep the minus sign glued to <span class="mono">m s (dT₂/dt)</span> on the left.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 4 -->
+        <article class="step-card" data-step="4">
+          <div class="step-card-header">
+            <span class="stamp">Step 04 · Separate Variables &amp; Define K</span>
+            <span class="stamp-outline">NCERT Eq. (10.21)</span>
+          </div>
+          <div class="eq-recall-mask" id="recall-4">
+            <div class="eq-recall-cover">
+              <span class="mono" style="font-weight: 700;">How do we isolate T₂ on the left and t on the right?</span>
+              <button type="button" class="btn btn--yellow" onclick="peekStep(4)">Reveal Line</button>
+            </div>
+            <div class="eq-display">
+              <span class="eq-expr">
+                <span class="frac"><span class="frac-num">dT₂</span><span class="frac-den">T₂ − T₁</span></span>
+                <span>= −</span>
+                <span class="frac"><span class="frac-num term-blue">k</span><span class="frac-den term-magenta">m s</span></span>
+                <span>dt = −</span>
+                <span class="term-blue">K</span>
+                <span>dt</span>
+              </span>
+              <span class="eq-num">(10.21)</span>
+            </div>
+          </div>
+          <div class="step-explain-grid">
+            <div class="why-box">
+              <span class="box-kicker">Why this line?</span>
+              <p>To integrate, all <span class="mono">T₂</span> pieces must be on one side and <span class="mono">dt</span> on the other. Divide both sides by <span class="mono">(T₂ − T₁)</span> and by <span class="mono">−m s</span>, and multiply by <span class="mono">dt</span>. Since <span class="mono">k, m, s</span> are all constants, bundle them into one capital letter: <span class="mono">K = k / (m s)</span>.</p>
+            </div>
+            <div class="trick-box">
+              <span class="box-kicker">Memory Trick</span>
+              <p><strong>“Big K eats k / ms.”</strong> Check physics intuition: heavy mass <span class="mono">m</span> or high specific heat <span class="mono">s</span> (like water) sits in the denominator, making <span class="mono">K</span> smaller—so water cools slowly!</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 5 -->
+        <article class="step-card" data-step="5">
+          <div class="step-card-header">
+            <span class="stamp">Step 05 · Integrate Both Sides</span>
+            <span class="stamp-outline">NCERT Eq. (10.22) · Verification Graph</span>
+          </div>
+          <div class="eq-recall-mask" id="recall-5">
+            <div class="eq-recall-cover">
+              <span class="mono" style="font-weight: 700;">Integrate Step 04 to get the straight-line equation!</span>
+              <button type="button" class="btn btn--yellow" onclick="peekStep(5)">Reveal Line</button>
+            </div>
+            <div class="eq-display">
+              <span class="eq-expr">
+                <span>logₑ(T₂ − T₁) = −</span>
+                <span class="term-blue">K</span>
+                <span>t + c</span>
+              </span>
+              <span class="eq-num">(10.22)</span>
+            </div>
+          </div>
+          <div class="step-explain-grid">
+            <div class="why-box">
+              <span class="box-kicker">Why this line?</span>
+              <p>Since <span class="mono">T₁</span> is constant, <span class="mono">∫ dT₂ / (T₂ − T₁) = logₑ(T₂ − T₁)</span> (just like <span class="mono">∫ dx/x = logₑ x</span>). Integrating <span class="mono">−K dt</span> gives <span class="mono">−K t + c</span>, where <span class="mono">c</span> is the constant of integration. Compare with <span class="mono">y = m x + c</span>: plotting <span class="mono">logₑ(T₂ − T₁)</span> vs <span class="mono">t</span> is a <strong>straight line with slope −K</strong>!</p>
+            </div>
+            <div class="trick-box">
+              <span class="box-kicker">Memory Trick</span>
+              <p><strong>“y = mx + c in disguise.”</strong> Here <span class="mono">y = logₑ(T₂ − T₁)</span>, slope <span class="mono">m = −K</span>, <span class="mono">x = t</span>, and y-intercept <span class="mono">= c</span>.</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- STEP 6 -->
+        <article class="step-card" data-step="6">
+          <div class="step-card-header">
+            <span class="stamp">Step 06 · Exponential Cooling Equation</span>
+            <span class="stamp-outline">NCERT Eq. (10.23)</span>
+          </div>
+          <div class="eq-recall-mask" id="recall-6">
+            <div class="eq-recall-cover">
+              <span class="mono" style="font-weight: 700;">How do you solve Eq. (10.22) for T₂?</span>
+              <button type="button" class="btn btn--yellow" onclick="peekStep(6)">Reveal Line</button>
+            </div>
+            <div class="eq-display">
+              <span class="eq-expr">
+                <span>T₂ = T₁ + C′ e</span><sup>−<span class="term-blue">K</span>t</sup>
+                <span style="font-size: 0.85em; color: var(--on-surface-variant); margin-left: 0.5em;">(where C′ = e<sup>c</sup>)</span>
+              </span>
+              <span class="eq-num">(10.23)</span>
+            </div>
+          </div>
+          <div class="step-explain-grid">
+            <div class="why-box">
+              <span class="box-kicker">Why this line?</span>
+              <p>Taking the exponential (anti-log) on both sides removes <span class="mono">logₑ</span>: <span class="mono">T₂ − T₁ = e^(−Kt + c) = e^c · e^(−Kt)</span>. Calling the constant <span class="mono">e^c = C′</span> and moving <span class="mono">T₁</span> over gives <span class="mono">T₂ = T₁ + C′ e^(−Kt)</span>, letting us predict temperature at any time <span class="mono">t</span>.</p>
+            </div>
+            <div class="trick-box">
+              <span class="box-kicker">Memory Trick</span>
+              <p><strong>“Room temp + decaying leftover.”</strong> At <span class="mono">t = 0</span>, <span class="mono">e⁰ = 1</span>, so <span class="mono">C′ = T₀ − T₁</span> (the starting excess temperature).</p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- 5-Mark Answer Sheet Summary -->
+      <div class="ink-block ink-block--recessed">
+        <div style="display: grid; gap: var(--space-sm);">
+          <span class="stamp">Full-Marks Exam Sheet Summary (What Fits on Half a Page)</span>
+          <p class="mono" style="font-size: 0.92rem; line-height: 1.85;">
+            1) −dQ/dt = k(T₂ − T₁) &nbsp;→&nbsp;
+            2) dQ/dt = ms(dT₂/dt) &nbsp;→&nbsp;
+            3) −ms(dT₂/dt) = k(T₂ − T₁) &nbsp;→&nbsp;
+            4) dT₂/(T₂ − T₁) = −(k/ms)dt = −K dt &nbsp;→&nbsp;
+            5) logₑ(T₂ − T₁) = −Kt + c &nbsp;→&nbsp;
+            6) T₂ = T₁ + C′e^(−Kt)
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-rule">
+
+    <!-- SECTION 3: INTERACTIVE VISUALIZATION LAB -->
+    <section id="interactive-lab" class="section">
+      <div class="section-head">
+        <span class="stamp">Part 3 · Interactive Lab</span>
+        <h2 class="misregister">Watch Both Graphs Move Together</h2>
+        <p class="section-lede">
+          Why do textbooks show <em>two</em> graphs in Section 10.10? The <strong>Cooling Curve</strong> (Fig. 10.19) shows how fast temperature drops in real time, while the <strong>Logarithmic Graph</strong> (Fig. 10.20) straightens that curve into a single line so you can verify Newton's Law in the lab. Drag any slider below to see both respond simultaneously.
+        </p>
+      </div>
+
+      <div class="lab-controls-panel">
+        <div class="presets-row">
+          <span class="stamp-outline">Load Scenario:</span>
+          <button type="button" class="btn btn--yellow" onclick="applyLabPreset('activity')">NCERT Lab (65 °C → 25 °C)</button>
+          <button type="button" class="btn btn--secondary" onclick="applyLabPreset('ex108')">Example 10.8 Food Pan (94 °C → 20 °C)</button>
+          <button type="button" class="btn btn--secondary" onclick="applyLabPreset('slow')">Slow Flask (85 °C, Low K)</button>
+        </div>
+
+        <div class="sliders-grid">
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="slider-t0">Initial Body Temp (T₀)</label>
+              <span class="control-val" id="val-t0">65 °C</span>
+            </div>
+            <input type="range" id="slider-t0" min="45" max="100" step="1" value="65" oninput="onLabControlChange()">
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="slider-t1">Surroundings Temp (T₁)</label>
+              <span class="control-val" id="val-t1">25 °C</span>
+            </div>
+            <input type="range" id="slider-t1" min="10" max="35" step="1" value="25" oninput="onLabControlChange()">
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="slider-k">Cooling Constant (K)</label>
+              <span class="control-val" id="val-k">0.060 min⁻¹</span>
+            </div>
+            <input type="range" id="slider-k" min="0.02" max="0.14" step="0.005" value="0.06" oninput="onLabControlChange()">
+          </div>
+
+          <div class="control-field">
+            <div class="control-label-row">
+              <label for="slider-time">Inspect Time (t)</label>
+              <span class="control-val" id="val-time">10 min</span>
+            </div>
+            <input type="range" id="slider-time" min="0" max="40" step="1" value="10" oninput="onLabControlChange()">
+          </div>
+        </div>
+
+        <div class="readout-grid" aria-live="polite">
+          <div class="readout-item">
+            <span class="readout-label">Body Temp T₂(t)</span>
+            <span class="readout-num" id="readout-t2">46.95 °C</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Excess ΔT = T₂ − T₁</span>
+            <span class="readout-num" id="readout-dt" style="color: var(--primary);">21.95 °C</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">Cooling Rate |dT₂/dt|</span>
+            <span class="readout-num" id="readout-rate">1.32 °C/min</span>
+          </div>
+          <div class="readout-item">
+            <span class="readout-label">logₑ(T₂ − T₁)</span>
+            <span class="readout-num" id="readout-ln" style="color: var(--tertiary);">3.09</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DUAL CHARTS -->
+      <div class="charts-grid">
+        <!-- Chart 1: Cooling Curve -->
+        <div class="chart-card">
+          <div class="chart-card-head">
+            <div>
+              <h3>1. Cooling Curve (Fig. 10.19)</h3>
+              <div class="chart-sub" id="chart1-sub">Excess temperature ΔT = T₂ − T₁ (°C) vs time t (0–40 min)</div>
+            </div>
+            <button type="button" class="btn btn--secondary" id="btn-curve-mode" onclick="toggleCurveYAxis()">Plot: ΔT = T₂ − T₁</button>
+          </div>
+          <div class="svg-chart-wrap">
+            <svg id="svg-cooling-curve" class="svg-chart" viewBox="0 0 460 280" role="img" aria-label="Interactive cooling curve showing exponential temperature decay over time"></svg>
+          </div>
+          <p style="font-size: 0.92rem; color: var(--on-surface-variant);">
+            Notice the steep drop at <span class="mono">t = 0</span> when <span class="mono">ΔT</span> is huge, and how the slope flattens as <span class="mono">T₂</span> approaches room temperature <span class="mono">T₁</span>.
+          </p>
+        </div>
+
+        <!-- Chart 2: Verification Line -->
+        <div class="chart-card">
+          <div class="chart-card-head">
+            <div>
+              <h3>2. Straight-Line Verification (Fig. 10.20b)</h3>
+              <div class="chart-sub">logₑ(T₂ − T₁) vs time t (min) · Slope = −K</div>
+            </div>
+            <span class="stamp" id="slope-badge">Slope = −0.060</span>
+          </div>
+          <div class="svg-chart-wrap">
+            <svg id="svg-log-line" class="svg-chart" viewBox="0 0 460 280" role="img" aria-label="Interactive straight-line verification graph of natural log of excess temperature versus time"></svg>
+          </div>
+          <p style="font-size: 0.92rem; color: var(--on-surface-variant);">
+            Taking <span class="mono">logₑ</span> turns the exponential curve into a straight line <span class="mono">y = −Kt + c</span>. A steeper negative slope means a larger cooling constant <span class="mono">K</span>!
+          </p>
+        </div>
+      </div>
+
+      <!-- Lab Apparatus Diagram (Fig. 10.20a) -->
+      <div class="ink-block ink-block--yellow">
+        <div class="apparatus-grid">
+          <div>
+            <svg class="apparatus-svg" viewBox="0 0 360 250" role="img" aria-label="Schematic of double-walled vessel apparatus from NCERT Figure 10.20a for verifying Newton's Law of Cooling">
+              <!-- Outer Double-Walled Vessel V -->
+              <rect x="60" y="55" width="210" height="165" rx="6" class="app-vessel"></rect>
+              <!-- Outer water jacket -->
+              <rect x="64" y="80" width="202" height="136" class="app-water-outer"></rect>
+              <!-- Inner wall cavity -->
+              <rect x="92" y="65" width="146" height="132" rx="4" class="app-cavity"></rect>
+              <!-- Copper Calorimeter C -->
+              <rect x="112" y="92" width="106" height="96" rx="4" class="app-calorimeter"></rect>
+              <rect x="115" y="114" width="100" height="72" class="app-water-inner"></rect>
+
+              <!-- Corks / Lids -->
+              <rect x="110" y="80" width="110" height="12" rx="2" class="app-cork"></rect>
+              <rect x="64" y="48" width="28" height="10" rx="2" class="app-cork"></rect>
+
+              <!-- Thermometer T2 (Inner Calorimeter) -->
+              <rect x="150" y="22" width="8" height="135" rx="4" class="app-tube"></rect>
+              <circle cx="154" cy="156" r="6" class="app-mercury-hot"></circle>
+              <line x1="154" y1="62" x2="154" y2="152" class="app-mercury-hot" stroke-width="2.5"></line>
+
+              <!-- Stirrer -->
+              <line x1="186" y1="38" x2="186" y2="165" class="app-stirrer"></line>
+              <ellipse cx="186" cy="167" rx="14" ry="4" class="app-stirrer"></ellipse>
+
+              <!-- Thermometer T1 (Outer Jacket) -->
+              <rect x="74" y="26" width="8" height="120" rx="4" class="app-tube"></rect>
+              <circle cx="78" cy="146" r="6" class="app-mercury-cool"></circle>
+              <line x1="78" y1="75" x2="78" y2="142" class="app-mercury-cool" stroke-width="2.5"></line>
+
+              <!-- Callout Labels -->
+              <text x="166" y="34" class="app-label">Thermometer (T₂)</text>
+              <text x="14" y="28" class="app-label">T₁</text>
+              <line x1="28" y1="26" x2="72" y2="34" class="app-leader"></line>
+
+              <text x="200" y="54" class="app-label">Stirrer</text>
+              <line x1="198" y1="52" x2="188" y2="62" class="app-leader"></line>
+
+              <text x="278" y="110" class="app-label">Double-walled</text>
+              <text x="278" y="124" class="app-label">vessel (V)</text>
+              <line x1="274" y1="112" x2="256" y2="112" class="app-leader"></line>
+
+              <text x="278" y="160" class="app-label">Copper</text>
+              <text x="278" y="174" class="app-label">calorimeter (C)</text>
+              <line x1="274" y1="162" x2="218" y2="162" class="app-leader"></line>
+            </svg>
+          </div>
+          <div style="display: grid; gap: var(--space-sm);">
+            <span class="stamp">Lab Viva &amp; Fig. 10.20(a) Guide</span>
+            <h3>How the Double-Walled Apparatus Works</h3>
+            <p>
+              To prove <span class="mono">logₑ(T₂ − T₁)</span> vs <span class="mono">t</span> is a straight line, the surrounding temperature <span class="mono">T₁</span> must stay steady. Placing the copper calorimeter <span class="mono">C</span> (hot water at <span class="mono">T₂</span>) inside a double-walled vessel <span class="mono">V</span> filled with water at steady temperature <span class="mono">T₁</span> prevents random room drafts from spoiling your readings.
+            </p>
+            <p style="font-size: 0.95rem; color: var(--on-surface-variant);">
+              <strong>Viva tip:</strong> Always stir the water gently before taking each reading so the temperature is uniform throughout the calorimeter.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-rule">
+
+    <!-- SECTION 4: NUMERICAL SHORTCUT & SOLVER -->
+    <section id="numerical-solver" class="section">
+      <div class="section-head">
+        <span class="stamp">Part 4 · Exam Numericals</span>
+        <h2 class="misregister">The Average-Temperature Shortcut</h2>
+        <p class="section-lede">
+          In 1st PUC numericals (like NCERT Example 10.8 and Exercise 10.20), you don't need a log table! Instead, replace instantaneous <span class="mono">T₂</span> with the <strong>average temperature</strong> of each cooling interval and take a quick ratio so <span class="mono">K</span> cancels out.
+        </p>
+      </div>
+
+      <div class="eq-display" aria-label="Exam shortcut formula: change in temperature over time equals K times T average minus T1">
+        <span class="eq-expr">
+          <span class="frac"><span class="frac-num">T<sub>initial</sub> − T<sub>final</sub></span><span class="frac-den">t</span></span>
+          <span>=</span>
+          <span class="term-blue">K</span>
+          <span>(</span>
+          <span class="frac"><span class="frac-num">T<sub>initial</sub> + T<sub>final</sub></span><span class="frac-den">2</span></span>
+          <span>− T₁)</span>
+        </span>
+        <span class="eq-num">Example 10.8 Method</span>
+      </div>
+
+      <div class="solver-grid">
+        <div class="ink-block">
+          <div style="display: grid; gap: var(--space-md);">
+            <div class="presets-row">
+              <span class="stamp-outline">Textbook Presets:</span>
+              <button type="button" class="btn btn--yellow" onclick="loadSolverPreset('ex108')">NCERT Ex. 10.8</button>
+              <button type="button" class="btn btn--secondary" onclick="loadSolverPreset('q1020')">NCERT Q. 10.20</button>
+            </div>
+
+            <div class="solver-inputs-grid">
+              <div class="control-field">
+                <label for="in-s1" class="mono" style="font-size: var(--label-size); font-weight: 700;">Interval 1 Start (°C)</label>
+                <input type="number" id="in-s1" class="input-box" value="94" step="any" oninput="solveNumerical()">
+              </div>
+              <div class="control-field">
+                <label for="in-e1" class="mono" style="font-size: var(--label-size); font-weight: 700;">Interval 1 End (°C)</label>
+                <input type="number" id="in-e1" class="input-box" value="86" step="any" oninput="solveNumerical()">
+              </div>
+              <div class="control-field">
+                <label for="in-t1-time" class="mono" style="font-size: var(--label-size); font-weight: 700;">Interval 1 Time (min)</label>
+                <input type="number" id="in-t1-time" class="input-box" value="2" step="any" oninput="solveNumerical()">
+              </div>
+              <div class="control-field">
+                <label for="in-room" class="mono" style="font-size: var(--label-size); font-weight: 700;">Room Temp T₁ (°C)</label>
+                <input type="number" id="in-room" class="input-box" value="20" step="any" oninput="solveNumerical()">
+              </div>
+              <div class="control-field">
+                <label for="in-s2" class="mono" style="font-size: var(--label-size); font-weight: 700;">Interval 2 Start (°C)</label>
+                <input type="number" id="in-s2" class="input-box" value="71" step="any" oninput="solveNumerical()">
+              </div>
+              <div class="control-field">
+                <label for="in-e2" class="mono" style="font-size: var(--label-size); font-weight: 700;">Interval 2 End (°C)</label>
+                <input type="number" id="in-e2" class="input-box" value="69" step="any" oninput="solveNumerical()">
+              </div>
+            </div>
+
+            <div id="solver-error" class="error-msg" role="alert"></div>
+          </div>
+        </div>
+
+        <div class="ink-block ink-block--yellow">
+          <div style="display: grid; gap: var(--space-md);">
+            <div class="solver-answer-banner">
+              <span class="mono" style="font-weight: 700; text-transform: uppercase;">Time Needed for Interval 2</span>
+              <span class="mono" id="solver-final-ans" style="font-size: 1.5rem; font-weight: 700;">0.70 min (42 s)</span>
+            </div>
+
+            <ol class="solver-step-list" id="solver-steps">
+              <!-- Populated by JS -->
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-rule">
+
+    <!-- SECTION 5: SELF-CHECK QUIZ -->
+    <section id="self-check" class="section">
+      <div class="quiz-header-bar">
+        <div class="section-head">
+          <span class="stamp">Part 5 · Full-Marks Check</span>
+          <h2 class="misregister">Quick Exam Practice</h2>
+        </div>
+        <div class="toolbar-group">
+          <span class="stamp-outline" id="quiz-score-badge">Score: 0 / 5</span>
+          <button type="button" class="btn btn--secondary" id="btn-reset-quiz" onclick="resetQuiz(this)">Reset Quiz</button>
+        </div>
+      </div>
+
+      <div class="quiz-grid" id="quiz-container">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- SOURCE ATTRIBUTION FOOTER -->
+    <footer class="source-footer">
+      <span><strong>Grounded Source:</strong> NCERT Class 11 / 1st PUC Physics, Chapter 10 (Thermal Properties of Matter) — Section 10.10 Newton’s Law of Cooling, Figures 10.19 &amp; 10.20, Example 10.8, Summary Point 11, and Exercise 10.20.</span>
+      <span>Interactive graphs, numerical solver, and quiz progress are saved automatically in your notebook session.</span>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const QUIZ_QUESTIONS = [
+      {
+        id: `q1`,
+        tag: `Concept · Condition`,
+        question: `1. Newton’s law of cooling holds good only when:`,
+        options: [
+          `The temperature difference between the body and surroundings is very large (> 500 °C)`,
+          `The temperature difference between the body and surroundings is small`,
+          `The body is undergoing melting or boiling at constant temperature`,
+          `Heat is transferred strictly by conduction alone`
+        ],
+        correctIndex: 1,
+        explanation: `NCERT Section 10.10 emphasizes that Newton’s law holds good only for small temperature differences, where combined loss by conduction, convection, and radiation is proportional to (T₂ − T₁).`
+      },
+      {
+        id: `q2`,
+        tag: `Graph · Fig. 10.20(b)`,
+        question: `2. In the experimental verification of Newton’s law of cooling, plotting logₑ(T₂ − T₁) on the y-axis against time t on the x-axis produces:`,
+        options: [
+          `A parabola opening upwards`,
+          `A straight line with a positive slope +K`,
+          `A straight line with a negative slope −K`,
+          `A horizontal line parallel to the time axis`
+        ],
+        correctIndex: 2,
+        explanation: `From Eq. (10.22), logₑ(T₂ − T₁) = −Kt + c. Comparing with y = mx + c, the graph is a straight line with negative slope −K and y-intercept c.`
+      },
+      {
+        id: `q3`,
+        tag: `Derivation · Eq. (10.21)`,
+        question: `3. In the derivation step dT₂ / (T₂ − T₁) = −K dt, what does the cooling constant K equal?`,
+        options: [
+          `k · m · s`,
+          `k / (m · s)`,
+          `(m · s) / k`,
+          `k · (T₂ − T₁)`
+        ],
+        correctIndex: 1,
+        explanation: `Equating −ms(dT₂/dt) = k(T₂ − T₁) and dividing by −ms gives K = k / (m s). Higher mass m or specific heat s sits in the denominator, slowing down cooling.`
+      },
+      {
+        id: `q4`,
+        tag: `Numerical · NCERT Example 10.8`,
+        question: `4. A pan filled with hot food cools from 94 °C to 86 °C in 2 minutes when room temperature is 20 °C. How long will it take to cool from 71 °C to 69 °C?`,
+        options: [
+          `0.5 min (30 s)`,
+          `0.7 min (42 s)`,
+          `1.4 min (84 s)`,
+          `2.0 min (120 s)`
+        ],
+        correctIndex: 1,
+        explanation: `Interval 1: T_avg = 90 °C, ΔT₁ = 70 °C, rate = 8/2 = 4 °C/min. Interval 2: T_avg = 70 °C, ΔT₂ = 50 °C, rate = 2/t. Ratio: 4 / (2/t) = 70 / 50 ⇒ 2t = 1.4 ⇒ t = 0.7 min = 42 s.`
+      },
+      {
+        id: `q5`,
+        tag: `Numerical · NCERT Exercise 10.20`,
+        question: `5. A body cools from 80 °C to 50 °C in 5 minutes when the surroundings are at 20 °C. Using the NCERT average-temperature method, how long will it take to cool from 60 °C to 30 °C?`,
+        options: [
+          `5 minutes`,
+          `7.5 minutes`,
+          `9 minutes`,
+          `12 minutes`
+        ],
+        correctIndex: 2,
+        explanation: `Interval 1: T_avg = 65 °C, ΔT₁ = 45 °C, rate = 30/5 = 6 °C/min. Interval 2: T_avg = 45 °C, ΔT₂ = 25 °C, rate = 30/t. Ratio: 6 / (30/t) = 45 / 25 ⇒ t/5 = 9/5 ⇒ t = 9 minutes.`
+      }
+    ];
+
+    let appState = {
+      derivationMode: `all`,
+      currentStep: 1,
+      recallMode: false,
+      peekedSteps: {},
+      lab: {
+        t0: 65,
+        t1: 25,
+        k: 0.06,
+        t: 10,
+        curveMode: `excess`
+      },
+      solver: {
+        s1: 94,
+        e1: 86,
+        t1Time: 2,
+        room: 20,
+        s2: 71,
+        e2: 69
+      },
+      quizAnswers: {}
+    };
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Ignore transient persistence errors silently
+        }
+      }
+    }
+
+    /* ---------------- DERIVATION CONTROLS ---------------- */
+    function renderDerivationUI() {
+      const list = document.getElementById(`derivation-list`);
+      const navControls = document.getElementById(`step-nav-controls`);
+      const btnAll = document.getElementById(`btn-mode-all`);
+      const btnStep = document.getElementById(`btn-mode-step`);
+      const btnRecall = document.getElementById(`btn-recall-toggle`);
+      const stepLabel = document.getElementById(`step-counter-label`);
+      const btnPrev = document.getElementById(`btn-prev-step`);
+      const btnNext = document.getElementById(`btn-next-step`);
+
+      if (!list) return;
+
+      const cards = list.querySelectorAll(`.step-card`);
+      cards.forEach((card) => {
+        const stepNum = Number(card.getAttribute(`data-step`));
+        if (appState.derivationMode === `step` && stepNum !== appState.currentStep) {
+          card.classList.add(`is-hidden`);
+        } else {
+          card.classList.remove(`is-hidden`);
+        }
+      });
+
+      if (navControls) {
+        navControls.style.display = appState.derivationMode === `step` ? `flex` : `none`;
+      }
+      if (btnAll) {
+        btnAll.className = appState.derivationMode === `all` ? `btn btn--active` : `btn btn--secondary`;
+      }
+      if (btnStep) {
+        btnStep.className = appState.derivationMode === `step` ? `btn btn--active` : `btn btn--yellow`;
+      }
+      if (stepLabel) {
+        stepLabel.textContent = `Step ` + appState.currentStep + ` of 6`;
+      }
+      if (btnPrev) btnPrev.disabled = appState.currentStep <= 1;
+      if (btnNext) btnNext.disabled = appState.currentStep >= 6;
+
+      if (appState.recallMode) {
+        list.classList.add(`recall-active`);
+        if (btnRecall) {
+          btnRecall.textContent = `Exam Recall: On`;
+          btnRecall.className = `btn btn--primary`;
+        }
+      } else {
+        list.classList.remove(`recall-active`);
+        if (btnRecall) {
+          btnRecall.textContent = `Exam Recall: Off`;
+          btnRecall.className = `btn btn--secondary`;
+        }
+      }
+
+      for (let i = 1; i <= 6; i++) {
+        const mask = document.getElementById(`recall-` + i);
+        if (mask) {
+          if (appState.peekedSteps[i]) {
+            mask.classList.add(`is-peeked`);
+          } else {
+            mask.classList.remove(`is-peeked`);
+          }
+        }
+      }
+    }
+
+    function setDerivationView(mode) {
+      appState.derivationMode = mode;
+      renderDerivationUI();
+      persistState();
+    }
+
+    function changeStep(delta) {
+      const next = Math.min(6, Math.max(1, appState.currentStep + delta));
+      appState.currentStep = next;
+      renderDerivationUI();
+      persistState();
+    }
+
+    function toggleRecallMode() {
+      appState.recallMode = !appState.recallMode;
+      if (!appState.recallMode) {
+        appState.peekedSteps = {};
+      }
+      renderDerivationUI();
+      persistState();
+    }
+
+    function peekStep(stepNum) {
+      appState.peekedSteps[stepNum] = true;
+      renderDerivationUI();
+      persistState();
+    }
+
+    /* ---------------- INTERACTIVE COOLING LAB ---------------- */
+    function applyLabPreset(presetName) {
+      const sT0 = document.getElementById(`slider-t0`);
+      const sT1 = document.getElementById(`slider-t1`);
+      const sK = document.getElementById(`slider-k`);
+      const sTime = document.getElementById(`slider-time`);
+
+      if (presetName === `activity`) {
+        appState.lab.t0 = 65;
+        appState.lab.t1 = 25;
+        appState.lab.k = 0.06;
+        appState.lab.t = 10;
+      } else if (presetName === `ex108`) {
+        appState.lab.t0 = 94;
+        appState.lab.t1 = 20;
+        appState.lab.k = 0.057;
+        appState.lab.t = 6;
+      } else if (presetName === `slow`) {
+        appState.lab.t0 = 85;
+        appState.lab.t1 = 25;
+        appState.lab.k = 0.025;
+        appState.lab.t = 15;
+      }
+
+      if (sT0) sT0.value = appState.lab.t0;
+      if (sT1) sT1.value = appState.lab.t1;
+      if (sK) sK.value = appState.lab.k;
+      if (sTime) sTime.value = appState.lab.t;
+
+      renderLabCharts();
+      persistState();
+    }
+
+    function toggleCurveYAxis() {
+      appState.lab.curveMode = appState.lab.curveMode === `excess` ? `body` : `excess`;
+      renderLabCharts();
+      persistState();
+    }
+
+    function onLabControlChange() {
+      const sT0 = document.getElementById(`slider-t0`);
+      const sT1 = document.getElementById(`slider-t1`);
+      const sK = document.getElementById(`slider-k`);
+      const sTime = document.getElementById(`slider-time`);
+
+      if (!sT0 || !sT1 || !sK || !sTime) return;
+
+      let t0 = Number(sT0.value);
+      let t1 = Number(sT1.value);
+
+      if (t0 <= t1 + 5) {
+        t0 = t1 + 5;
+        sT0.value = t0;
+      }
+
+      appState.lab.t0 = t0;
+      appState.lab.t1 = t1;
+      appState.lab.k = Number(sK.value);
+      appState.lab.t = Number(sTime.value);
+
+      renderLabCharts();
+      persistState();
+    }
+
+    function renderLabCharts() {
+      const { t0, t1, k, t, curveMode } = appState.lab;
+      const dT0 = Math.max(1, t0 - t1);
+
+      const valT0 = document.getElementById(`val-t0`);
+      const valT1 = document.getElementById(`val-t1`);
+      const valK = document.getElementById(`val-k`);
+      const valTime = document.getElementById(`val-time`);
+      const slopeBadge = document.getElementById(`slope-badge`);
+      const btnCurveMode = document.getElementById(`btn-curve-mode`);
+      const chart1Sub = document.getElementById(`chart1-sub`);
+
+      if (valT0) valT0.textContent = t0 + ` °C`;
+      if (valT1) valT1.textContent = t1 + ` °C`;
+      if (valK) valK.textContent = k.toFixed(3) + ` min⁻¹`;
+      if (valTime) valTime.textContent = t + ` min`;
+      if (slopeBadge) slopeBadge.textContent = `Slope = −` + k.toFixed(3);
+      if (btnCurveMode) {
+        btnCurveMode.textContent = curveMode === `excess` ? `Plot: ΔT = T₂ − T₁` : `Plot: Body Temp T₂`;
+      }
+      if (chart1Sub) {
+        chart1Sub.textContent = curveMode === `excess`
+          ? `Excess temperature ΔT = T₂ − T₁ (°C) vs time t (0–40 min)`
+          : `Body temperature T₂ (°C) cooling toward T₁ = ` + t1 + ` °C`;
+      }
+
+      const currentDT = dT0 * Math.exp(-k * t);
+      const currentT2 = t1 + currentDT;
+      const currentRate = k * currentDT;
+      const currentLn = Math.log(currentDT);
+
+      const rT2 = document.getElementById(`readout-t2`);
+      const rDT = document.getElementById(`readout-dt`);
+      const rRate = document.getElementById(`readout-rate`);
+      const rLn = document.getElementById(`readout-ln`);
+
+      if (rT2) rT2.textContent = currentT2.toFixed(2) + ` °C`;
+      if (rDT) rDT.textContent = currentDT.toFixed(2) + ` °C`;
+      if (rRate) rRate.textContent = currentRate.toFixed(2) + ` °C/min`;
+      if (rLn) rLn.textContent = currentLn.toFixed(2);
+
+      drawCoolingCurveSVG(t0, t1, k, t, curveMode);
+      drawLogLineSVG(dT0, k, t);
+    }
+
+    function drawCoolingCurveSVG(t0, t1, k, inspectT, curveMode) {
+      const svg = document.getElementById(`svg-cooling-curve`);
+      if (!svg) return;
+
+      const W = 460;
+      const H = 280;
+      const padL = 52;
+      const padR = 24;
+      const padT = 22;
+      const padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxT = 40;
+      const yMax = curveMode === `excess` ? 95 : 105;
+      const yMin = 0;
+
+      function xPx(timeVal) {
+        return padL + (timeVal / maxT) * plotW;
+      }
+      function yPx(tempVal) {
+        return padT + plotH - ((tempVal - yMin) / (yMax - yMin)) * plotH;
+      }
+
+      let markup = ``;
+
+      // Gridlines Y
+      const yTicks = [0, 20, 40, 60, 80, 100].filter((v) => v <= yMax);
+      yTicks.forEach((yv) => {
+        const y = yPx(yv);
+        markup += `<line x1="` + padL + `" y1="` + y.toFixed(1) + `" x2="` + (W - padR) + `" y2="` + y.toFixed(1) + `" class="chart-gridline"/>`;
+        markup += `<text x="` + (padL - 8) + `" y="` + (y + 4).toFixed(1) + `" text-anchor="end" class="chart-tick">` + yv + `</text>`;
+      });
+
+      // Gridlines X
+      [0, 10, 20, 30, 40].forEach((tv) => {
+        const x = xPx(tv);
+        markup += `<line x1="` + x.toFixed(1) + `" y1="` + padT + `" x2="` + x.toFixed(1) + `" y2="` + (padT + plotH) + `" class="chart-gridline"/>`;
+        markup += `<text x="` + x.toFixed(1) + `" y="` + (padT + plotH + 18) + `" text-anchor="middle" class="chart-tick">` + tv + `</text>`;
+      });
+
+      // Surrounding reference line when plotting T2
+      if (curveMode === `body`) {
+        const yRoom = yPx(t1);
+        markup += `<line x1="` + padL + `" y1="` + yRoom.toFixed(1) + `" x2="` + (W - padR) + `" y2="` + yRoom.toFixed(1) + `" class="chart-line-ref"/>`;
+        markup += `<text x="` + (W - padR - 4) + `" y="` + (yRoom - 6).toFixed(1) + `" text-anchor="end" class="chart-annot">Surroundings T₁ = ` + t1 + ` °C</text>`;
+      }
+
+      // Curve path and area
+      let pathD = ``;
+      let areaD = ``;
+      const steps = 80;
+      for (let i = 0; i <= steps; i++) {
+        const ti = (i / steps) * maxT;
+        const val = curveMode === `excess`
+          ? (t0 - t1) * Math.exp(-k * ti)
+          : t1 + (t0 - t1) * Math.exp(-k * ti);
+        const px = xPx(ti).toFixed(1);
+        const py = yPx(val).toFixed(1);
+        if (i === 0) {
+          pathD += `M ` + px + ` ` + py;
+          areaD += `M ` + px + ` ` + yPx(curveMode === `excess` ? 0 : t1).toFixed(1) + ` L ` + px + ` ` + py;
+        } else {
+          pathD += ` L ` + px + ` ` + py;
+          areaD += ` L ` + px + ` ` + py;
+        }
+      }
+      areaD += ` L ` + xPx(maxT).toFixed(1) + ` ` + yPx(curveMode === `excess` ? 0 : t1).toFixed(1) + ` Z`;
+
+      markup += `<path d="` + areaD + `" class="chart-area-overprint"/>`;
+      markup += `<path d="` + pathD + `" class="chart-line-primary"/>`;
+
+      // Axes
+      markup += `<line x1="` + padL + `" y1="` + padT + `" x2="` + padL + `" y2="` + (padT + plotH) + `" class="chart-axis"/>`;
+      markup += `<line x1="` + padL + `" y1="` + (padT + plotH) + `" x2="` + (W - padR) + `" y2="` + (padT + plotH) + `" class="chart-axis"/>`;
+
+      // Axis Titles
+      markup += `<text x="` + (padL + plotW / 2) + `" y="` + (H - 6) + `" text-anchor="middle" class="chart-axis-label">Time t (minutes)</text>`;
+      markup += `<text x="15" y="` + (padT + plotH / 2) + `" text-anchor="middle" transform="rotate(-90 15 ` + (padT + plotH / 2) + `)" class="chart-axis-label">` + (curveMode === `excess` ? `ΔT = T₂ − T₁ (°C)` : `Body Temp T₂ (°C)`) + `</text>`;
+
+      // Inspect marker
+      const curVal = curveMode === `excess`
+        ? (t0 - t1) * Math.exp(-k * inspectT)
+        : t1 + (t0 - t1) * Math.exp(-k * inspectT);
+      const mx = xPx(inspectT);
+      const my = yPx(curVal);
+      markup += `<line x1="` + mx.toFixed(1) + `" y1="` + padT + `" x2="` + mx.toFixed(1) + `" y2="` + (padT + plotH) + `" class="chart-marker-line"/>`;
+      markup += `<circle cx="` + mx.toFixed(1) + `" cy="` + my.toFixed(1) + `" r="6" class="chart-marker-dot"/>`;
+
+      const labelAnchor = inspectT > 26 ? `end` : `start`;
+      const labelDx = inspectT > 26 ? -10 : 10;
+      markup += `<text x="` + (mx + labelDx).toFixed(1) + `" y="` + Math.max(padT + 14, my - 10).toFixed(1) + `" text-anchor="` + labelAnchor + `" class="chart-annot">` + curVal.toFixed(1) + ` °C @ ` + inspectT + `m</text>`;
+
+      svg.innerHTML = markup;
+    }
+
+    function drawLogLineSVG(dT0, k, inspectT) {
+      const svg = document.getElementById(`svg-log-line`);
+      if (!svg) return;
+
+      const W = 460;
+      const H = 280;
+      const padL = 52;
+      const padR = 24;
+      const padT = 22;
+      const padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxT = 40;
+      const yMin = -1.5;
+      const yMax = 5.0;
+
+      function xPx(timeVal) {
+        return padL + (timeVal / maxT) * plotW;
+      }
+      function yPx(lnVal) {
+        return padT + plotH - ((lnVal - yMin) / (yMax - yMin)) * plotH;
+      }
+
+      let markup = ``;
+
+      // Gridlines Y
+      [-1, 0, 1, 2, 3, 4, 5].forEach((yv) => {
+        const y = yPx(yv);
+        markup += `<line x1="` + padL + `" y1="` + y.toFixed(1) + `" x2="` + (W - padR) + `" y2="` + y.toFixed(1) + `" class="chart-gridline"/>`;
+        markup += `<text x="` + (padL - 8) + `" y="` + (y + 4).toFixed(1) + `" text-anchor="end" class="chart-tick">` + yv + `</text>`;
+      });
+
+      // Gridlines X
+      [0, 10, 20, 30, 40].forEach((tv) => {
+        const x = xPx(tv);
+        markup += `<line x1="` + x.toFixed(1) + `" y1="` + padT + `" x2="` + x.toFixed(1) + `" y2="` + (padT + plotH) + `" class="chart-gridline"/>`;
+        markup += `<text x="` + x.toFixed(1) + `" y="` + (padT + plotH + 18) + `" text-anchor="middle" class="chart-tick">` + tv + `</text>`;
+      });
+
+      // Straight line coordinates y = ln(dT0) - k * t
+      const cVal = Math.log(dT0);
+      const yEndVal = cVal - k * maxT;
+
+      // Clipped or visible endpoints
+      const x1 = xPx(0);
+      const y1 = yPx(cVal);
+      const x2 = xPx(maxT);
+      const y2 = yPx(yEndVal);
+
+      // Slope triangle between t=5 and t=25 (if inside bounds)
+      const tA = 6;
+      const tB = 26;
+      const lnA = cVal - k * tA;
+      const lnB = cVal - k * tB;
+      if (lnB >= yMin && lnA <= yMax) {
+        const sxA = xPx(tA);
+        const syA = yPx(lnA);
+        const sxB = xPx(tB);
+        const syB = yPx(lnB);
+        markup += `<polygon points="` + sxA.toFixed(1) + `,` + syA.toFixed(1) + ` ` + sxA.toFixed(1) + `,` + syB.toFixed(1) + ` ` + sxB.toFixed(1) + `,` + syB.toFixed(1) + `" class="chart-area-overprint-2"/>`;
+        markup += `<line x1="` + sxA.toFixed(1) + `" y1="` + syA.toFixed(1) + `" x2="` + sxA.toFixed(1) + `" y2="` + syB.toFixed(1) + `" class="chart-line-ref"/>`;
+        markup += `<line x1="` + sxA.toFixed(1) + `" y1="` + syB.toFixed(1) + `" x2="` + sxB.toFixed(1) + `" y2="` + syB.toFixed(1) + `" class="chart-line-ref"/>`;
+        markup += `<text x="` + ((sxA + sxB) / 2).toFixed(1) + `" y="` + (syB + 14).toFixed(1) + `" text-anchor="middle" class="chart-annot-accent">Slope = Δy/Δt = −` + k.toFixed(3) + `</text>`;
+      }
+
+      // Main line
+      markup += `<line x1="` + x1.toFixed(1) + `" y1="` + y1.toFixed(1) + `" x2="` + x2.toFixed(1) + `" y2="` + y2.toFixed(1) + `" class="chart-line-secondary"/>`;
+
+      // Axes
+      markup += `<line x1="` + padL + `" y1="` + padT + `" x2="` + padL + `" y2="` + (padT + plotH) + `" class="chart-axis"/>`;
+      markup += `<line x1="` + padL + `" y1="` + (padT + plotH) + `" x2="` + (W - padR) + `" y2="` + (padT + plotH) + `" class="chart-axis"/>`;
+
+      // Zero baseline for ln=0
+      const yZero = yPx(0);
+      markup += `<line x1="` + padL + `" y1="` + yZero.toFixed(1) + `" x2="` + (W - padR) + `" y2="` + yZero.toFixed(1) + `" class="chart-zero-line"/>`;
+
+      // Axis Titles
+      markup += `<text x="` + (padL + plotW / 2) + `" y="` + (H - 6) + `" text-anchor="middle" class="chart-axis-label">Time t (minutes)</text>`;
+      markup += `<text x="15" y="` + (padT + plotH / 2) + `" text-anchor="middle" transform="rotate(-90 15 ` + (padT + plotH / 2) + `)" class="chart-axis-label">logₑ(T₂ − T₁)</text>`;
+
+      // Y-intercept label
+      markup += `<text x="` + (padL + 6) + `" y="` + Math.max(padT + 14, y1 - 8).toFixed(1) + `" class="chart-annot-accent">c = ` + cVal.toFixed(2) + `</text>`;
+
+      // Inspect marker
+      const curLn = cVal - k * inspectT;
+      const mx = xPx(inspectT);
+      const my = yPx(curLn);
+      markup += `<line x1="` + mx.toFixed(1) + `" y1="` + padT + `" x2="` + mx.toFixed(1) + `" y2="` + (padT + plotH) + `" class="chart-marker-line"/>`;
+      if (curLn >= yMin && curLn <= yMax) {
+        markup += `<circle cx="` + mx.toFixed(1) + `" cy="` + my.toFixed(1) + `" r="6" class="chart-marker-dot"/>`;
+        const labelAnchor = inspectT > 26 ? `end` : `start`;
+        const labelDx = inspectT > 26 ? -10 : 10;
+        markup += `<text x="` + (mx + labelDx).toFixed(1) + `" y="` + Math.max(padT + 14, my - 10).toFixed(1) + `" text-anchor="` + labelAnchor + `" class="chart-annot">` + curLn.toFixed(2) + ` @ ` + inspectT + `m</text>`;
+      }
+
+      svg.innerHTML = markup;
+    }
+
+    /* ---------------- NUMERICAL SOLVER ---------------- */
+    function loadSolverPreset(preset) {
+      const s1 = document.getElementById(`in-s1`);
+      const e1 = document.getElementById(`in-e1`);
+      const t1Time = document.getElementById(`in-t1-time`);
+      const room = document.getElementById(`in-room`);
+      const s2 = document.getElementById(`in-s2`);
+      const e2 = document.getElementById(`in-e2`);
+
+      if (preset === `ex108`) {
+        appState.solver = { s1: 94, e1: 86, t1Time: 2, room: 20, s2: 71, e2: 69 };
+      } else if (preset === `q1020`) {
+        appState.solver = { s1: 80, e1: 50, t1Time: 5, room: 20, s2: 60, e2: 30 };
+      }
+
+      if (s1) s1.value = appState.solver.s1;
+      if (e1) e1.value = appState.solver.e1;
+      if (t1Time) t1Time.value = appState.solver.t1Time;
+      if (room) room.value = appState.solver.room;
+      if (s2) s2.value = appState.solver.s2;
+      if (e2) e2.value = appState.solver.e2;
+
+      solveNumerical();
+      persistState();
+    }
+
+    function solveNumerical() {
+      const s1El = document.getElementById(`in-s1`);
+      const e1El = document.getElementById(`in-e1`);
+      const t1TimeEl = document.getElementById(`in-t1-time`);
+      const roomEl = document.getElementById(`in-room`);
+      const s2El = document.getElementById(`in-s2`);
+      const e2El = document.getElementById(`in-e2`);
+      const errEl = document.getElementById(`solver-error`);
+      const ansEl = document.getElementById(`solver-final-ans`);
+      const stepsEl = document.getElementById(`solver-steps`);
+
+      if (!s1El || !e1El || !t1TimeEl || !roomEl || !s2El || !e2El) return;
+
+      const s1 = Number(s1El.value);
+      const e1 = Number(e1El.value);
+      const t1Time = Number(t1TimeEl.value);
+      const room = Number(roomEl.value);
+      const s2 = Number(s2El.value);
+      const e2 = Number(e2El.value);
+
+      appState.solver = { s1, e1, t1Time, room, s2, e2 };
+
+      let errorText = ``;
+      if ([s1, e1, t1Time, room, s2, e2].some((v) => Number.isNaN(v))) {
+        errorText = `Please enter valid numbers in all six fields.`;
+      } else if (t1Time <= 0) {
+        errorText = `Interval 1 time must be greater than 0 minutes.`;
+      } else if (s1 <= e1 || s2 <= e2) {
+        errorText = `Cooling requires Start Temp > End Temp in both intervals.`;
+      } else if ((s1 + e1) / 2 <= room || (s2 + e2) / 2 <= room) {
+        errorText = `Average body temperature in both intervals must stay above room temperature T₁.`;
+      }
+
+      if (errEl) {
+        if (errorText) {
+          errEl.textContent = errorText;
+          errEl.classList.add(`is-visible`);
+          if (ansEl) ansEl.textContent = `—`;
+          if (stepsEl) stepsEl.innerHTML = ``;
+          return;
+        } else {
+          errEl.classList.remove(`is-visible`);
+        }
+      }
+
+      const drop1 = s1 - e1;
+      const avg1 = (s1 + e1) / 2;
+      const excess1 = avg1 - room;
+      const rate1 = drop1 / t1Time;
+
+      const drop2 = s2 - e2;
+      const avg2 = (s2 + e2) / 2;
+      const excess2 = avg2 - room;
+
+      const time2 = (drop2 * excess1) / (rate1 * excess2);
+      const seconds2 = time2 * 60;
+
+      if (ansEl) {
+        ansEl.textContent = time2.toFixed(2) + ` min (` + Math.round(seconds2) + ` s)`;
+      }
+
+      if (stepsEl) {
+        stepsEl.innerHTML =
+          `<li><strong>Step 1 (Interval 1 average):</strong> T_avg1 = (` + s1 + ` + ` + e1 + `) / 2 = <span class="mono">` + avg1.toFixed(1) + ` °C</span>. Excess above room: ΔT₁ = ` + avg1.toFixed(1) + ` − ` + room + ` = <span class="mono">` + excess1.toFixed(1) + ` °C</span>.</li>` +
+          `<li><strong>Step 2 (Equation 1):</strong> (` + drop1.toFixed(1) + ` °C) / (` + t1Time + ` min) = K × (` + excess1.toFixed(1) + ` °C) ⇒ <span class="mono">` + rate1.toFixed(2) + ` = ` + excess1.toFixed(1) + ` K</span>.</li>` +
+          `<li><strong>Step 3 (Interval 2 average):</strong> T_avg2 = (` + s2 + ` + ` + e2 + `) / 2 = <span class="mono">` + avg2.toFixed(1) + ` °C</span>. Excess above room: ΔT₂ = ` + avg2.toFixed(1) + ` − ` + room + ` = <span class="mono">` + excess2.toFixed(1) + ` °C</span>.</li>` +
+          `<li><strong>Step 4 (Divide to cancel K):</strong> (` + rate1.toFixed(2) + `) / (` + drop2.toFixed(1) + ` / t) = ` + excess1.toFixed(1) + ` / ` + excess2.toFixed(1) + ` ⇒ <span class="mono">t = ` + time2.toFixed(2) + ` min (` + Math.round(seconds2) + ` s)</span>.</li>`;
+      }
+
+      persistState();
+    }
+
+    /* ---------------- SELF-CHECK QUIZ ---------------- */
+    function renderQuiz() {
+      const container = document.getElementById(`quiz-container`);
+      const scoreBadge = document.getElementById(`quiz-score-badge`);
+      if (!container) return;
+
+      const letters = [`A`, `B`, `C`, `D`];
+      let score = 0;
+
+      let html = ``;
+      QUIZ_QUESTIONS.forEach((q) => {
+        const chosen = appState.quizAnswers[q.id];
+        const isAnswered = typeof chosen === `number`;
+        const isRight = isAnswered && chosen === q.correctIndex;
+        if (isRight) score += 1;
+
+        html += `<article class="quiz-card">`;
+        html += `<div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">`;
+        html += `<span class="stamp-outline">` + q.tag + `</span>`;
+        if (isAnswered) {
+          html += `<span class="stamp" style="background:` + (isRight ? `var(--positive)` : `var(--error)`) + `;">` + (isRight ? `Correct (+1)` : `Review Needed`) + `</span>`;
+        }
+        html += `</div>`;
+        html += `<div class="quiz-q-title">` + q.question + `</div>`;
+        html += `<div class="quiz-options">`;
+
+        q.options.forEach((optText, idx) => {
+          let cls = `quiz-opt`;
+          if (isAnswered) {
+            if (idx === q.correctIndex) cls += ` is-correct`;
+            else if (idx === chosen) cls += ` is-wrong`;
+          }
+          html += `<button type="button" class="` + cls + `" onclick="answerQuiz('` + q.id + `', ` + idx + `)">`;
+          html += `<span class="quiz-opt-letter">` + letters[idx] + `</span>`;
+          html += `<span>` + optText + `</span>`;
+          html += `</button>`;
+        });
+
+        html += `</div>`;
+        if (isAnswered) {
+          html += `<div class="quiz-feedback is-visible ` + (isRight ? `is-right` : `is-wrong`) + `">`;
+          html += `<strong>` + (isRight ? `Nice work! ` : `Watch out! `) + `</strong>` + q.explanation;
+          html += `</div>`;
+        }
+        html += `</article>`;
+      });
+
+      container.innerHTML = html;
+      if (scoreBadge) {
+        scoreBadge.textContent = `Score: ` + score + ` / ` + QUIZ_QUESTIONS.length;
+      }
+    }
+
+    function answerQuiz(qId, idx) {
+      appState.quizAnswers[qId] = idx;
+      const resetBtn = document.getElementById(`btn-reset-quiz`);
+      if (resetBtn) {
+        resetBtn.dataset.armed = `false`;
+        resetBtn.textContent = `Reset Quiz`;
+      }
+      renderQuiz();
+      persistState();
+    }
+
+    function resetQuiz(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to reset`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset Quiz`;
+      appState.quizAnswers = {};
+      renderQuiz();
+      persistState();
+    }
+
+    /* ---------------- APP INIT & STATE RESTORE ---------------- */
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.derivationMode) appState.derivationMode = saved.derivationMode;
+            if (typeof saved.currentStep === `number`) appState.currentStep = saved.currentStep;
+            if (typeof saved.recallMode === `boolean`) appState.recallMode = saved.recallMode;
+            if (saved.peekedSteps && typeof saved.peekedSteps === `object`) appState.peekedSteps = saved.peekedSteps;
+            if (saved.lab && typeof saved.lab === `object`) appState.lab = Object.assign({}, appState.lab, saved.lab);
+            if (saved.solver && typeof saved.solver === `object`) appState.solver = Object.assign({}, appState.solver, saved.solver);
+            if (saved.quizAnswers && typeof saved.quizAnswers === `object`) appState.quizAnswers = saved.quizAnswers;
+          }
+        } catch (err) {
+          // Continue with defaults if getAppState fails
+        }
+      }
+
+      // Sync UI inputs from restored state
+      const sT0 = document.getElementById(`slider-t0`);
+      const sT1 = document.getElementById(`slider-t1`);
+      const sK = document.getElementById(`slider-k`);
+      const sTime = document.getElementById(`slider-time`);
+      if (sT0) sT0.value = appState.lab.t0;
+      if (sT1) sT1.value = appState.lab.t1;
+      if (sK) sK.value = appState.lab.k;
+      if (sTime) sTime.value = appState.lab.t;
+
+      const s1El = document.getElementById(`in-s1`);
+      const e1El = document.getElementById(`in-e1`);
+      const t1TimeEl = document.getElementById(`in-t1-time`);
+      const roomEl = document.getElementById(`in-room`);
+      const s2El = document.getElementById(`in-s2`);
+      const e2El = document.getElementById(`in-e2`);
+      if (s1El) s1El.value = appState.solver.s1;
+      if (e1El) e1El.value = appState.solver.e1;
+      if (t1TimeEl) t1TimeEl.value = appState.solver.t1Time;
+      if (roomEl) roomEl.value = appState.solver.room;
+      if (s2El) s2El.value = appState.solver.s2;
+      if (e2El) e2El.value = appState.solver.e2;
+
+      renderDerivationUI();
+      renderLabCharts();
+      solveNumerical();
+      renderQuiz();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
